@@ -73,6 +73,41 @@ import PhoneLinkEngine
         #expect(model.transparencyReduced)
         #expect(!model.showsBackground)
     }
+
+    @Test func formatHintReadsTheMagicBytes() {
+        var jpeg = Data([0xFF, 0xD8, 0xFF, 0xE0])
+        jpeg.append(Data(count: 20))
+        #expect(WallpaperModel.formatHint(of: jpeg) == "jpeg")
+
+        var png = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+        png.append(Data(count: 20))
+        #expect(WallpaperModel.formatHint(of: png) == "png")
+
+        var webp = Data("RIFF".utf8)
+        webp.append(Data(count: 4))
+        webp.append(Data("WEBP".utf8))
+        webp.append(Data(count: 20))
+        #expect(WallpaperModel.formatHint(of: webp) == "webp")
+
+        var mp4 = Data(count: 4)
+        mp4.append(Data("ftyp".utf8))
+        mp4.append(Data("mp42".utf8))
+        mp4.append(Data(count: 20))
+        #expect(WallpaperModel.formatHint(of: mp4) == "mp4 video (mp42)")
+
+        var heic = Data(count: 4)
+        heic.append(Data("ftyp".utf8))
+        heic.append(Data("heic".utf8))
+        heic.append(Data(count: 20))
+        #expect(WallpaperModel.formatHint(of: heic) == "heic/heif (heic)")
+
+        var webm = Data([0x1A, 0x45, 0xDF, 0xA3])
+        webm.append(Data(count: 20))
+        #expect(WallpaperModel.formatHint(of: webm) == "webm/mkv video")
+
+        #expect(WallpaperModel.formatHint(of: Data("garbage".utf8)) == "7 bytes")
+        #expect(WallpaperModel.formatHint(of: Data()) == "0 bytes")
+    }
 }
 
 @MainActor
