@@ -1441,7 +1441,8 @@ private struct AppleGlassNotificationCard: View {
     @State private var replyText = ""
     @State private var dragOffset: CGFloat = 0
     @State private var copiedCode = false
-    @FocusState private var replyFocused: Bool
+    /// Raised to put the insertion point in the reply field.
+    @State private var replyFocusRequest = 0
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(NotificationsModel.self) private var model
@@ -1506,13 +1507,17 @@ private struct AppleGlassNotificationCard: View {
                     if isReplying {
                         // Expanded Inline Reply Field + Send Button
                         HStack(spacing: 6) {
-                            TextField(notification.reply?.name ?? "Reply…", text: $replyText)
-                                .textFieldStyle(.plain)
-                                .font(.system(size: 12))
-                                .foregroundStyle(Color.primary)
-                                .focused($replyFocused)
-                                .onSubmit(sendReply)
-                                .frame(minWidth: 160)
+                            MessagesComposerField(
+                                text: replyText,
+                                placeholder: notification.reply?.name ?? "Reply…",
+                                isEditable: true,
+                                onChange: { replyText = $0 },
+                                onSubmit: sendReply,
+                                onEscape: nil,
+                                onPasteImages: nil,
+                                focusRequest: replyFocusRequest
+                            )
+                            .frame(minWidth: 160)
 
                             Button(action: sendReply) {
                                 ZStack {
@@ -1543,7 +1548,7 @@ private struct AppleGlassNotificationCard: View {
                         Button {
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
                                 isReplying = true
-                                replyFocused = true
+                                replyFocusRequest += 1
                             }
                         } label: {
                             HStack(spacing: 4) {
@@ -1828,6 +1833,10 @@ private struct NotificationRowContextMenu: View {
         }
         Button(notification.pinned ? "Unpin" : "Pin") {
             model.setPinned(notification, !notification.pinned)
+        }
+        Button("Copy") {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(NotificationsModel.copyText(of: notification), forType: .string)
         }
 
         if model.appCommandsAvailable {

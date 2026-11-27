@@ -44,7 +44,17 @@ async fn switching_call_control_on_connects_to_the_audio_gateway() {
     assert_eq!(world.ag.opened(), [AG_SERVICE_UUID]);
     assert_eq!(
         world.ag.commands(),
-        ["AT+BRSF=102", "AT+CMEE=1", "AT+CIND=?", "AT+CIND?", "AT+CMER=3,0,0,1", "AT+CHLD=?", "AT+CLIP=1", "AT+CCWA=1", "AT+CLCC"]
+        [
+            "AT+BRSF=102",
+            "AT+CMEE=1",
+            "AT+CIND=?",
+            "AT+CIND?",
+            "AT+CMER=3,0,0,1",
+            "AT+CHLD=?",
+            "AT+CLIP=1",
+            "AT+CCWA=1",
+            "AT+CLCC"
+        ]
     );
     let state = world.calling.control().state(&phone()).unwrap();
     assert!(state.offered && state.pc_consent && state.enabled);
