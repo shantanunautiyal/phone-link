@@ -1297,6 +1297,16 @@
         }
       }
     },
+    "Attachment Not Copied": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첨부 파일을 복사하지 못했어요"
+          }
+        }
+      }
+    },
     "Attachment Not Downloaded": {
       "localizations": {
         "ko": {
@@ -1313,6 +1323,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "첨부 파일을 열지 못했어요"
+          }
+        }
+      }
+    },
+    "Attachment Not Saved": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첨부 파일을 저장하지 못했어요"
+          }
+        }
+      }
+    },
+    "Attachment Not Shared": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첨부 파일을 공유하지 못했어요"
           }
         }
       }
@@ -2436,6 +2466,17 @@
         }
       }
     },
+    "Copy %@": {
+      "comment": "Menu item; the placeholder is a link's address",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 복사"
+          }
+        }
+      }
+    },
     "Copy": {
       "localizations": {
         "ko": {
@@ -2480,6 +2521,16 @@
         }
       }
     },
+    "Copy Link": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "링크 복사"
+          }
+        }
+      }
+    },
     "Copy Number": {
       "localizations": {
         "ko": {
@@ -2496,6 +2547,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "암호 복사"
+          }
+        }
+      }
+    },
+    "Copy Text from Picture": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진에서 텍스트 복사"
+          }
+        }
+      }
+    },
+    "Couldn't Add to Favorites": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "즐겨찾기에 추가하지 못했어요"
           }
         }
       }
@@ -5084,6 +5155,26 @@
         }
       }
     },
+    "No text was found in the picture.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진에서 텍스트를 찾지 못했어요."
+          }
+        }
+      }
+    },
+    "Not Delivered": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전송되지 않음"
+          }
+        }
+      }
+    },
     "No results": {
       "localizations": {
         "ko": {
@@ -7154,6 +7245,16 @@
         }
       }
     },
+    "Select All": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 선택"
+          }
+        }
+      }
+    },
     "Send": {
       "localizations": {
         "ko": {
@@ -8036,6 +8137,16 @@
         }
       }
     },
+    "Text Not Copied": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "텍스트를 복사하지 못했어요"
+          }
+        }
+      }
+    },
     "Text": {
       "comment": "Attachment type",
       "localizations": {
@@ -8133,6 +8244,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "카메라 확장 프로그램을 설치하지 못했어요(오류 %lld)."
+          }
+        }
+      }
+    },
+    "The clipboard didn't accept the attachment.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클립보드에 첨부 파일을 넣지 못했어요."
+          }
+        }
+      }
+    },
+    "The clipboard didn't accept the photo.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클립보드에 사진을 넣지 못했어요."
           }
         }
       }
