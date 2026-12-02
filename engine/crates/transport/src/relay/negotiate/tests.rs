@@ -4,10 +4,7 @@ use super::*;
 fn urls_follow_the_library_rules() {
     let hub = Url::parse("https://dcg.microsoft.com/relayhub/").unwrap();
     assert_eq!(negotiate_url(&hub).as_str(), "https://dcg.microsoft.com/relayhub/negotiate?negotiateVersion=1");
-    assert_eq!(
-        transport_url(&hub, "a/b+c", None).unwrap().as_str(),
-        "wss://dcg.microsoft.com/relayhub/?id=a%2Fb%2Bc"
-    );
+    assert_eq!(transport_url(&hub, "a/b+c", None).unwrap().as_str(), "wss://dcg.microsoft.com/relayhub/?id=a%2Fb%2Bc");
 
     let azure = Url::parse("https://x.service.signalr.net/client/?hub=relayhub").unwrap();
     assert_eq!(

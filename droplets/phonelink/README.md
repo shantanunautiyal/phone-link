@@ -3,12 +3,22 @@
 A Droppy **Droplet** companion for [Phone Link for macOS](https://github.com/shantanunautiyal/phone-link):
 
 - a **shelf widget** that shows whether Phone Link is running and opens it;
-- **MCP tools** (`droplet_phonelink_status`, `droplet_phonelink_launch`) that AI apps (Claude,
-  Cursor, Codex) using Droppy's MCP server can call.
+- **phone notifications in Droppy's banner stack** — new phone notifications appear as Droppy
+  notifications (with Reply/action buttons that act on the phone), while Phone Link is running;
+- a **settings pane** (Droppy → Settings → Phone Link) that shows the app's status and explains the droplet's scope;
+- **MCP tools** that AI apps (Claude, Cursor, Codex) using Droppy's MCP server can call:
+  app/phone status, device info and status, notifications (list/reply/dismiss/action/clear),
+  controls (Do Not Disturb, ringer, ring my phone, stop ringing), screen mirroring sessions, refresh.
 
-Built with [DroppyKit](https://getdroppy.app/docs/droppykit). The public surface and the manifest
-(`droplet.json`) agree: `shelf-widget` + `shelf-read` and `MCPToolProviding` (which asks for
-`minAPI` 1.21.0).
+Built with [DroppyKit](https://getdroppy.app/docs/droppykit). The manifest declares
+`shelf-widget` + `settings-pane` surfaces and `shelf-read`, `network-client`, `notch-banner`
+capabilities (`minAPI` 1.23.0).
+
+## How it talks to Phone Link
+
+The droplet connects to a small loopback **bridge** the Phone Link app runs while it is open
+(`127.0.0.1`, random port, token from `/tmp/phonelink_bridge.json`). When Phone Link isn't running,
+the phone-data tools answer with a clear error (the shelf widget and launch tool still work).
 
 ## Build
 
@@ -25,24 +35,35 @@ droppykit validate
 droppykit submit    # when ready: opens a Store merge request
 ```
 
-**Missing assets.** `droplet.json` names `PhoneLink.icon` (an Icon Composer document) and
-`Creator.png` (the creator avatar). The Store designs the icon; the scaffold's placeholders come from
-`droppykit new phonelink --name "Phone Link"` — copy the generated `PhoneLink.icon` / `Creator.png`
-(and `CHANGELOG.md` / `LICENSE`) into this folder before building or submitting.
+The icon is the Phone Link app icon (Icon Composer document); the creator avatar is `Assets/Creator.png`.
 
 ## The MCP tools
 
 | Tool | What it does |
 | --- | --- |
-| `droplet_phonelink_status` | Returns JSON: `{"running": bool, "bundleIdentifier": "dev.nlog.PhoneLink"}` |
-| `droplet_phonelink_launch` | Opens the Phone Link app; returns `{"launched": true}` or an error |
+| `droplet_phonelink_status` | Is Phone Link running, and is the phone connected? |
+| `droplet_phonelink_app_info` | Installed? version, path, running |
+| `droplet_phonelink_launch` | Opens the Phone Link app |
+| `droplet_phonelink_device_info` | Linked phone: id, name, model, OS, connected |
+| `droplet_phonelink_device_status` | Battery, Wi-Fi/cellular, Bluetooth, DND, ringer |
+| `droplet_phonelink_notifications_list` | The phone's current notifications |
+| `droplet_phonelink_notifications_reply` | Reply to a notification |
+| `droplet_phonelink_notifications_dismiss` | Dismiss a notification |
+| `droplet_phonelink_notifications_action` | Press a notification action button |
+| `droplet_phonelink_notifications_clear` | Clear all phone notifications |
+| `droplet_phonelink_control_dnd_toggle` | Toggle Do Not Disturb |
+| `droplet_phonelink_control_ringer_cycle` | Cycle ringer mode |
+| `droplet_phonelink_control_ring_my_phone` | Ring the phone |
+| `droplet_phonelink_control_stop_ringing` | Stop ringing |
+| `droplet_phonelink_mirror_status` | Screen mirroring sessions |
+| `droplet_phonelink_mirror_close` | Close a mirroring session |
+| `droplet_phonelink_refresh` | Ask Phone Link to refresh the session |
 
 They run inside Droppy, so nothing reaches an AI app until the user enables Droppy's MCP droplet and
 approves the app (Settings › Droplet Store › MCP).
 
 ## Scope
 
-This droplet is deliberately read-only about the phone: it tells you whether Phone Link is running and
-launches it. For full phone data and actions (notifications, SMS, calls, contacts, photos, device
-status), use the engine's own MCP server in this repository — `phonelink-mcp` (`engine/src/bin/
-phonelink-mcp`), which drives the same engine the app links.
+Phone-data tools need the Phone Link app running and its local bridge up. For a standalone MCP server
+that does not need Droppy (and talks to the same engine), use `phonelink-mcp` in this repository
+(`engine/src/bin/phonelink-mcp`).

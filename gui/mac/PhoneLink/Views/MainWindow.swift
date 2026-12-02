@@ -386,13 +386,16 @@ private struct SidebarPhonePane: View {
                         .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.30 : 0.04), radius: 4, x: 0, y: 1.5)
                     }
                     .buttonStyle(.plain)
-                    .disabled(isConnecting)
+                    .disabled(controller.phase == .starting)
                     .help(controller.connected ? "Disconnect Phone" : "Connect Phone")
                 }
             }
             .padding(.top, 16)
         }
         .frame(maxHeight: .infinity)
+        .overlay(alignment: .bottomTrailing) {
+            SiriFab()
+        }
     }
 
     private var batteryPercent: Int {

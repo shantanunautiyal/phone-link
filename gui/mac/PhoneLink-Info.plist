@@ -4,6 +4,8 @@
 <dict>
 	<key>PhoneLinkBundleID</key>
 	<string>$(PHONELINK_BUNDLE_ID)</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Phone Link uses Bluetooth to pair with your phone, connect directly to it for features that work over Bluetooth, and check whether your phone is nearby.</string>
 	<key>PhoneLinkUpdateRepository</key>
 	<string>$(PHONELINK_UPDATE_REPOSITORY)</string>
 	<key>CFBundleDocumentTypes</key>

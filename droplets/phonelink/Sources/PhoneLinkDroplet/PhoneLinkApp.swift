@@ -14,4 +14,17 @@ enum PhoneLinkApp {
             app.bundleIdentifier == bundleIdentifier
         }
     }
+
+    /// The app's marketing version (`CFBundleShortVersionString`), read from its Info.plist.
+    static var version: String? {
+        guard let appURL = url,
+              let info = NSDictionary(contentsOf: appURL.appendingPathComponent("Contents/Info.plist")) as? [String: Any]
+        else { return nil }
+        return info["CFBundleShortVersionString"] as? String
+    }
+
+    /// The app's path on disk, for agents that want to inspect or launch it themselves.
+    static var path: String? {
+        url?.path
+    }
 }

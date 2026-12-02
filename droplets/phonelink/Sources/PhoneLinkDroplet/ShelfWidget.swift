@@ -9,9 +9,9 @@ extension PhoneLinkDroplet: ShelfWidgetProviding {
                 title: "Phone Link",
                 systemImage: "iphone",
                 layoutTraits: ShelfWidgetLayoutTraits(
-                    preferredSoloWidth: 360,
+                    preferredSoloWidth: 320,
                     preferredPairedWidth: 190,
-                    contentHeight: .fixed(110)
+                    contentHeight: .fixed(104)
                 )
             )
         ]
@@ -38,7 +38,7 @@ struct PhoneLinkWidget: View {
                     .frame(width: 8, height: 8)
                 Text(droplet.phoneLinkRunning ? "Phone Link is running" : "Phone Link is not running")
                     .font(.callout.weight(.medium))
-                Spacer()
+                Spacer(minLength: 0)
             }
 
             Button {
@@ -46,13 +46,17 @@ struct PhoneLinkWidget: View {
             } label: {
                 Label(droplet.phoneLinkRunning ? "Open Phone Link" : "Launch Phone Link", systemImage: "iphone")
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
+            .buttonStyle(DroppyWashPillButtonStyle(
+                height: context.washControlSize,
+                tone: .accent(.accentColor),
+                usesAdaptiveForegrounds: context.usesAdaptiveForegrounds
+            ))
 
             Text("AI apps can ask about the phone through Droppy's MCP tools.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
-        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(context.contentInsets)
     }
 }

@@ -147,7 +147,8 @@ impl HubConnection {
             .into_client_request()
             .map_err(|e| StartError::Protocol(format!("transport URL: {e}")))?;
 
-        tracing::debug!(env = %env, uri = %redact_connection_query(request.uri()), "relay upgrade request");
+        let redacted_uri = redact_connection_query(request.uri());
+        tracing::debug!(env = %env, uri = %redacted_uri, "relay upgrade request");
 
         {
             let map = request.headers_mut();
@@ -179,14 +180,35 @@ impl HubConnection {
         // and the SignalR client sets no hard limit either.
         let config = WebSocketConfig::default().max_message_size(None).max_frame_size(None);
         let received = ReceiveClock::new();
-        let upgrade = async {
+        let upgrade_uri = redacted_uri.clone();
+        let upgrade_received = received.clone();
+        let upgrade = async move {
             let tcp = connect_tcp(&request).await?;
-            let stream = ActivityStream { inner: tcp, received: received.clone() };
+            let stream = ActivityStream { inner: tcp, received: upgrade_received.clone() };
             // TLS (rustls with the webpki roots) for `wss`, as `connect_async` sets it up.
             tokio_tungstenite::client_async_tls_with_config(request, stream, Some(config), None).await.map_err(|e| {
                 match e {
                     tungstenite::Error::Http(response) => {
-                        StartError::Http { stage: "WebSocket upgrade", status: response.status().as_u16() }
+                        let status = response.status().as_u16();
+                        let body = response
+                            .body()
+                            .as_ref()
+                            .map(|bytes| String::from_utf8_lossy(bytes).into_owned())
+                            .unwrap_or_default();
+                        let response_headers: Vec<String> = response
+                            .headers()
+                            .iter()
+                            .map(|(k, v)| format!("{k}: {}", String::from_utf8_lossy(v.as_bytes())))
+                            .collect();
+                        tracing::warn!(
+                            env = %env,
+                            status,
+                            raw_uri = %upgrade_uri,
+                            rejection = %body,
+                            headers = ?response_headers,
+                            "WebSocket upgrade rejected"
+                        );
+                        StartError::Http { stage: "WebSocket upgrade", status }
                     }
                     other => StartError::transport(format!("WebSocket upgrade: {other}"), &other),
                 }

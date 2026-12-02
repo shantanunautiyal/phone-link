@@ -1,22 +1,25 @@
 {
   "id": "phonelink",
   "name": "Phone Link",
-  "version": "0.1.0",
-  "summary": "See whether Phone Link is connected to your Android phone, open it, and let AI apps ask about it",
-  "category": "Utilities",
-  "kit": { "abi": 1, "minAPI": "1.21.0" },
+  "version": "1.0.0",
+  "summary": "See whether Phone Link is running and open it from the shelf",
+  "description": "A companion for Phone Link for macOS. The shelf widget shows whether Phone Link is running and opens it with one click. A settings pane explains what the droplet can and cannot do. Through Droppy's MCP server, AI apps can ask whether Phone Link is installed or running, learn its version and path, and launch it. For the phone's notifications, messages, calls and other data, use the Phone Link engine's own MCP server.",
+  "category": "productivity",
+  "kit": { "abi": 1, "minAPI": "1.23.0" },
   "minAppVersion": "15.3.0",
-  "capabilities": ["shelf-read"],
-  "surfaces": ["shelf-widget"],
+  "capabilities": ["shelf-read", "network-client", "notch-banner"],
+  "surfaces": ["shelf-widget", "settings-pane", "live-activity"],
   "icon": "PhoneLink.icon",
   "creator": {
-    "name": "Shantanu Nautiyal",
+    "name": "Shantanu",
     "kind": "community",
     "url": "https://github.com/shantanunautiyal/phone-link",
     "avatar": "Creator.png"
   },
   "source": {
-    "repository": "https://github.com/shantanunautiyal/phone-link/tree/main/droplets/phonelink",
+    "repository": "https://github.com/shantanunautiyal/phone-link",
     "license": "MIT"
-  }
+  },
+  "screenshots": [],
+  "keywords": ["phone", "android", "connectivity", "notifications", "launcher"]
 }

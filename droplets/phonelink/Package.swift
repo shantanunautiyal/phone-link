@@ -8,7 +8,7 @@ let package = Package(
         .library(name: "PhoneLinkDroplet", type: .dynamic, targets: ["PhoneLinkDroplet"])
     ],
     dependencies: [
-        .package(url: "https://gitlab.com/droppyformac1/droppykit.git", from: "1.6.0")
+        .package(url: "https://gitlab.com/droppyformac1/droppykit.git", from: "1.23.0")
     ],
     targets: [
         .target(

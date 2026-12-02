@@ -19,8 +19,8 @@
 mod store;
 
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde_json::{Value, json};
 
@@ -113,10 +113,7 @@ impl Server {
     fn new(state_dir: PathBuf, data_dir: PathBuf) -> Result<Self, String> {
         let store = Arc::new(store::FileStore::open(&state_dir).map_err(|e| e.to_string())?);
 
-        let mut features = FeatureEdges::stand_ins(
-            StoreLocation::Directory(data_dir),
-            Arc::new(StderrNotifier),
-        );
+        let mut features = FeatureEdges::stand_ins(StoreLocation::Directory(data_dir), Arc::new(StderrNotifier));
         features.pc_status = FixedPcStatus::new(PcState { failing: true, ..PcState::default() });
         features.pc_power = Arc::new(RefusingPowerControl);
 
@@ -210,13 +207,18 @@ async fn call_tool(server: &Server, name: &str, args: &Value) -> Result<Value, S
         "phones_list" => {
             server.ensure_started().await?;
             let phones = server.engine.clone().phone().phones().map_err(api_err)?;
-            Ok(json!(phones.iter().map(|p| json!({
-                "id": p.id,
-                "name": p.name,
-                "model": p.model,
-                "last_seen": p.last_seen,
-                "selected": p.selected,
-            })).collect::<Vec<_>>()))
+            Ok(json!(
+                phones
+                    .iter()
+                    .map(|p| json!({
+                        "id": p.id,
+                        "name": p.name,
+                        "model": p.model,
+                        "last_seen": p.last_seen,
+                        "selected": p.selected,
+                    }))
+                    .collect::<Vec<_>>()
+            ))
         }
         "select_phone" => {
             let id = arg_str(args, "phone_id").ok_or("phone_id is required")?;
@@ -295,16 +297,21 @@ async fn call_tool(server: &Server, name: &str, args: &Value) -> Result<Value, S
             let thread_id = arg_i64(args, "thread_id").ok_or("thread_id is required")?;
             let limit = arg_u32(args, "limit", 100) as usize;
             let msgs = server.engine.clone().messaging().messages(thread_id).map_err(api_err)?;
-            Ok(json!(msgs.into_iter().take(limit).map(|m| json!({
-                "id": m.id,
-                "kind": format!("{:?}", m.kind),
-                "timestamp_ms": m.timestamp_ms,
-                "incoming": m.incoming,
-                "sender": m.contact.name,
-                "address": m.contact.address,
-                "body": m.body,
-                "read": m.read,
-            })).collect::<Vec<_>>()))
+            Ok(json!(
+                msgs.into_iter()
+                    .take(limit)
+                    .map(|m| json!({
+                        "id": m.id,
+                        "kind": format!("{:?}", m.kind),
+                        "timestamp_ms": m.timestamp_ms,
+                        "incoming": m.incoming,
+                        "sender": m.contact.name,
+                        "address": m.contact.address,
+                        "body": m.body,
+                        "read": m.read,
+                    }))
+                    .collect::<Vec<_>>()
+            ))
         }
         "send_message" => {
             server.ensure_started().await?;
@@ -331,49 +338,71 @@ async fn call_tool(server: &Server, name: &str, args: &Value) -> Result<Value, S
             let query = arg_str(args, "query").ok_or("query is required")?;
             let limit = arg_u32(args, "limit", 20);
             let found = server.engine.clone().contacts().suggestions(query, limit).map_err(api_err)?;
-            Ok(json!(found.iter().map(|c| json!({
-                "contact_id": c.contact_id,
-                "name": c.name,
-                "number": c.number,
-                "label": c.label,
-            })).collect::<Vec<_>>()))
+            Ok(json!(
+                found
+                    .iter()
+                    .map(|c| json!({
+                        "contact_id": c.contact_id,
+                        "name": c.name,
+                        "number": c.number,
+                        "label": c.label,
+                    }))
+                    .collect::<Vec<_>>()
+            ))
         }
         "contacts_list" => {
             server.ensure_started().await?;
             let limit = arg_u32(args, "limit", 100) as usize;
             let all = server.engine.clone().contacts().list().map_err(api_err)?;
-            Ok(json!(all.into_iter().take(limit).map(|c| json!({
-                "contact_id": c.contact_id,
-                "name": c.name,
-            })).collect::<Vec<_>>()))
+            Ok(json!(
+                all.into_iter()
+                    .take(limit)
+                    .map(|c| json!({
+                        "contact_id": c.contact_id,
+                        "name": c.name,
+                    }))
+                    .collect::<Vec<_>>()
+            ))
         }
         "calls_history" => {
             server.ensure_started().await?;
             let limit = arg_u32(args, "limit", 50) as usize;
             let items = server.engine.clone().calling().history().map_err(api_err)?;
-            Ok(json!(items.into_iter().take(limit).map(|c| json!({
-                "call_id": c.call_id,
-                "number": c.number,
-                "name": c.name,
-                "kind": format!("{:?}", c.kind),
-                "start_ms": c.start_ms,
-                "duration_secs": c.duration_secs,
-                "is_read": c.is_read,
-            })).collect::<Vec<_>>()))
+            Ok(json!(
+                items
+                    .into_iter()
+                    .take(limit)
+                    .map(|c| json!({
+                        "call_id": c.call_id,
+                        "number": c.number,
+                        "name": c.name,
+                        "kind": format!("{:?}", c.kind),
+                        "start_ms": c.start_ms,
+                        "duration_secs": c.duration_secs,
+                        "is_read": c.is_read,
+                    }))
+                    .collect::<Vec<_>>()
+            ))
         }
         "photos_recent" => {
             server.ensure_started().await?;
             let limit = arg_u32(args, "limit", 50) as usize;
             let gallery = server.engine.clone().photos().gallery().map_err(api_err)?;
-            Ok(json!(gallery.into_iter().take(limit).map(|p| json!({
-                "id": p.id,
-                "name": p.name,
-                "taken_ms": p.taken_ms,
-                "mime_type": p.mime_type,
-                "width": p.width,
-                "height": p.height,
-                "size": p.size,
-            })).collect::<Vec<_>>()))
+            Ok(json!(
+                gallery
+                    .into_iter()
+                    .take(limit)
+                    .map(|p| json!({
+                        "id": p.id,
+                        "name": p.name,
+                        "taken_ms": p.taken_ms,
+                        "mime_type": p.mime_type,
+                        "width": p.width,
+                        "height": p.height,
+                        "size": p.size,
+                    }))
+                    .collect::<Vec<_>>()
+            ))
         }
         "device_status" => {
             server.ensure_started().await?;

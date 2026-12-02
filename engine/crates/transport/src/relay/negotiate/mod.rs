@@ -60,7 +60,9 @@ struct AvailableTransport {
     transfer_formats: Vec<String>,
 }
 
-/// `<hub>negotiate?negotiateVersion=1`, keeping any query the hub URL already has.
+/// `<hub>negotiate?negotiateVersion=1`, keeping any query the hub URL already has (and adding
+/// `negotiateVersion` only when the URL does not already carry one, like the official `SignalR`
+/// client's `resolveNegotiateUrl`).
 pub(crate) fn negotiate_url(hub: &Url) -> Url {
     let mut url = hub.clone();
     let mut path = url.path().to_string();
@@ -69,7 +71,10 @@ pub(crate) fn negotiate_url(hub: &Url) -> Url {
     }
     path.push_str("negotiate");
     url.set_path(&path);
-    url.query_pairs_mut().append_pair("negotiateVersion", "1");
+    let has_version = url.query_pairs().any(|(k, _)| k == "negotiateVersion");
+    if !has_version {
+        url.query_pairs_mut().append_pair("negotiateVersion", "1");
+    }
     url
 }
 

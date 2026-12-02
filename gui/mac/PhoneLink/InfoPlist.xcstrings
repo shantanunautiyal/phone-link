@@ -3,6 +3,12 @@
   "strings" : {
     "NSBluetoothAlwaysUsageDescription" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone Link uses Bluetooth to pair with your phone, connect directly to it for features that work over Bluetooth, and check whether your phone is nearby."
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",

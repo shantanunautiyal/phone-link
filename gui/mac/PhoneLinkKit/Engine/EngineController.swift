@@ -85,7 +85,8 @@ public final class EngineController {
     /// start ends instead.
     public var onSessionSignInDone: (() -> Void)?
 
-    private let engine: any EngineProtocol
+    /// The engine itself, for Siri/Shortcuts intents that act on the phone without a window.
+    public let engine: any EngineProtocol
     private var startTask: Task<Void, Never>?
     /// The phase a sign-in page interrupted while no start or phone selection was under way (the
     /// engine asked for a sign-in or consent during the session): the window returns to it when the
@@ -406,8 +407,11 @@ public final class EngineController {
             onBringWindowForward?(uri)
         case let .connectCompleted(immediate, outcome):
             if let failure = UserText.failure(outcome) {
-                // A background connect's failure is retried without the user; it is not news.
-                if immediate {
+                // A background connect's failure is retried without the user, but a hard failure
+                // (the relay or phone is unreachable) should still mark the phone offline: otherwise
+                // the window stays on "Connecting…" with a disabled Connect button forever. A
+                // canceled attempt is not a failure — a newer connect superseded it.
+                if immediate || !Self.isCanceled(outcome) {
                     connectFailure = failure
                 }
             } else {
@@ -416,6 +420,12 @@ public final class EngineController {
         case .notifications, .clipboard, .deviceStatus, .messaging, .contacts, .calling, .photos, .remoteControl, .wallpaper, .remoteSnipping, .fileTransfer, .phoneFiles, .connectedCamera, .phoneApps, .screenMirroring, .audio, .pairing, .resync:
             break
         }
+    }
+
+    /// Whether a connect outcome is a canceled attempt (superseded), not a real failure.
+    private static func isCanceled(_ outcome: RequestOutcome) -> Bool {
+        if case .canceled = outcome { return true }
+        return false
     }
 
     private func reloadPhone() {

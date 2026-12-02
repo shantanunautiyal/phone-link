@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let navigator: AppNavigator
     let edges: SystemEdges
     let controller: EngineController
+    let bridge: LocalBridge
     let notifications: NotificationsModel
     let deviceStatus: DeviceStatusModel
     let messages: MessagesModel
@@ -89,11 +90,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             dataDir: Self.dataDirectory(bundleID: bundleID).path
         )
         let controller = EngineController(engine: engine, hub: hub)
+        let bridge = LocalBridge(controller: controller)
 
         self.hub = hub
         self.navigator = navigator
         self.edges = edges
         self.controller = controller
+        self.bridge = bridge
         notifications = NotificationsModel(api: controller.notifications, hub: hub, navigator: navigator)
         deviceStatus = DeviceStatusModel(api: controller.deviceStatus, hub: hub)
         messages = MessagesModel(api: controller.messaging, contacts: controller.contacts, hub: hub, navigator: navigator)
@@ -283,6 +286,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Lifecycle
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        bridge.start()
         edges.notifier.responseHandler = { [weak self] id, userInfo, response in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
@@ -381,6 +385,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        bridge.stop()
         menuBar?.stop()
         menuBar = nil
     }
