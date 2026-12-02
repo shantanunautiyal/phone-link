@@ -18,6 +18,27 @@ use tokio_tungstenite::tungstenite::http::header::AUTHORIZATION;
 use tokio_tungstenite::tungstenite::protocol::WebSocketConfig;
 use tokio_util::sync::CancellationToken;
 
+/// A connection URI with the values of the query keys that are credentials (`id`, `access_token`)
+/// redacted, for logs and the tap.
+fn redact_connection_query(uri: &tungstenite::http::Uri) -> String {
+    let full = uri.to_string();
+    match full.split_once('?') {
+        None => full,
+        Some((head, query)) => {
+            let redacted = query
+                .split('&')
+                .filter(|p| !p.is_empty())
+                .map(|p| match p.split_once('=') {
+                    Some((k, _)) if k == "id" || k == "access_token" => format!("{k}=<redacted>"),
+                    _ => p.to_string(),
+                })
+                .collect::<Vec<_>>()
+                .join("&");
+            format!("{head}?{redacted}")
+        }
+    }
+}
+
 impl HubConnection {
     pub(super) fn start_breaker_open(&self) -> bool {
         self.inner().start_breaker_until.is_some_and(|until| Instant::now() < until)
@@ -126,31 +147,7 @@ impl HubConnection {
             .into_client_request()
             .map_err(|e| StartError::Protocol(format!("transport URL: {e}")))?;
 
-        // Temporary diagnostic: the exact WebSocket target (query values redacted), so a 404 on
-        // upgrade can be traced to the host/path being requested.
-        {
-            let uri = request.uri().to_string();
-            {
-                use std::io::Write;
-                let _ = std::fs::OpenOptions::new()
-                    .create(true)
-                    .append(true)
-                    .open("/tmp/phone-link-relay.log")
-                    .and_then(|mut f| writeln!(f, "upgrade uri={uri}"));
-            }
-            let mut redacted_uri = uri;
-            if let Some(pos) = redacted_uri.find('?') {
-                let (head, query) = redacted_uri.split_at(pos);
-                let redacted = query
-                    .split('&')
-                    .filter(|p| !p.is_empty())
-                    .map(|p| p.split('=').next().unwrap_or(p).to_string() + "=<redacted>")
-                    .collect::<Vec<_>>()
-                    .join("&");
-                redacted_uri = format!("{head}?{redacted}");
-            }
-            tracing::warn!(env = %env, uri = %redacted_uri, "diagnostic: relay upgrade request");
-        }
+        tracing::debug!(env = %env, uri = %redact_connection_query(request.uri()), "relay upgrade request");
 
         {
             let map = request.headers_mut();
@@ -174,7 +171,7 @@ impl HubConnection {
             TapLayer::Rest,
             Direction::Out,
             Some(env.name().to_string()),
-            serde_json::json!({ "method": "GET", "url": negotiated.transport_url.as_str(), "headers": tapped_headers, "connectionId": negotiated.connection_id }),
+            serde_json::json!({ "method": "GET", "url": redact_connection_query(request.uri()), "headers": tapped_headers, "connectionId": negotiated.connection_id }),
             None,
         ));
 

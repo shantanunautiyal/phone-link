@@ -232,9 +232,10 @@ which run offline. On Linux, `just linux-check` runs the Linux app's lints, test
 
 | Directory | Contents |
 |---|---|
-| [`engine/`](engine/README.md) | The Rust core and the `phonelink` command-line tool |
+| [`engine/`](engine/README.md) | The Rust core, the `phonelink` command-line tool, and the `phonelink-mcp` MCP server for AI agents |
 | [`gui/mac/`](gui/mac/README.md) | The macOS app (SwiftUI) |
 | [`gui/linux/`](gui/linux/README.md) | The Linux app (Rust and Qt/QML) |
+| [`droplets/phonelink/`](droplets/phonelink/README.md) | The Droppy droplet companion (shelf widget + MCP tools) |
 
 ## Disclaimer
 

@@ -4147,10 +4147,6 @@
         }
       }
     },
-          }
-        }
-      }
-    },
     "Hotspot": {
       "localizations": {
         "ko": {
@@ -4521,10 +4517,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "연결된 ID"
-          }
-        }
-      }
-    },
           }
         }
       }
@@ -6438,10 +6430,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "휴대폰이 이 Mac과 페어링되지 않았어요"
-          }
-        }
-      }
-    },
           }
         }
       }

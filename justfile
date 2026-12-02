@@ -16,6 +16,10 @@ check: engine-lint engine-test gui-test gui-strings-check
 engine-build:
     cd engine && cargo build --workspace
 
+# Build the MCP server (phonelink-mcp) for AI agents
+engine-mcp:
+    cd engine && cargo build -p phonelink-engine --bin phonelink-mcp
+
 # Run the engine's offline tests
 engine-test:
     cd engine && cargo test --workspace

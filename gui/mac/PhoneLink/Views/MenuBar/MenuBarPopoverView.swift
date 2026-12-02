@@ -103,9 +103,6 @@ struct MenuBarPopoverView: View {
     private var statusText: String {
         switch controller.phase {
         case .running:
-            if controller.phoneUnlinked {
-                return String(localized: "Phone Not Linked")
-            }
             if controller.allFeaturesDisabled {
                 return String(localized: "Link to Windows Turned Off")
             }

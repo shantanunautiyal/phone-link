@@ -25,7 +25,8 @@ pub(crate) const HTTP_TIMEOUT: Duration = Duration::from_secs(100);
 /// The outcome of negotiate: where the transport connects and with which bearer.
 #[derive(Debug, Clone)]
 pub(crate) struct Negotiated {
-    /// `<hub with ws/wss scheme>?id=<connectionToken>` of the last (redirected) hub URL.
+    /// `<hub with ws/wss scheme>?id=<connectionToken>` of the last (redirected) hub URL; carries the
+    /// Azure gateway's `access_token` query parameter when the redirect carried one.
     pub transport_url: Url,
     /// The services token, or the `accessToken` of the last redirect that carried one.
     pub bearer: String,
@@ -72,8 +73,9 @@ pub(crate) fn negotiate_url(hub: &Url) -> Url {
     url
 }
 
-/// `<hub with ws/wss scheme>?id=<connectionToken>`, keeping any query the hub URL already has.
-pub(crate) fn transport_url(hub: &Url, connection_token: &str) -> Result<Url, StartError> {
+/// `<hub with ws/wss scheme>?id=<connectionToken>`, keeping any query the hub URL already has, and,
+/// for an Azure `SignalR` gateway, `access_token=<accessToken>` when the redirect carried one.
+pub(crate) fn transport_url(hub: &Url, connection_token: &str, access_token: Option<&str>) -> Result<Url, StartError> {
     let mut url = hub.clone();
     let scheme = match url.scheme() {
         "http" | "ws" => "ws",
@@ -84,6 +86,9 @@ pub(crate) fn transport_url(hub: &Url, connection_token: &str) -> Result<Url, St
     url.set_scheme(scheme)
         .map_err(|()| StartError::Protocol(format!("cannot switch the hub URL to the {scheme} scheme")))?;
     url.query_pairs_mut().append_pair("id", connection_token);
+    if let Some(token) = access_token {
+        url.query_pairs_mut().append_pair("access_token", token);
+    }
     Ok(url)
 }
 
@@ -184,6 +189,9 @@ pub(crate) async fn negotiate(
 ) -> Result<Negotiated, StartError> {
     let mut hub = Url::parse(hub_url).map_err(|e| StartError::Protocol(format!("hub URL: {e}")))?;
     let mut bearer = bearer;
+    // The access token of an Azure-style redirect (`{ url, accessToken }`): the gateway accepts it
+    // as the `access_token` query parameter of the WebSocket URL.
+    let mut redirect_access_token: Option<String> = None;
     let mut redirects = 0usize;
 
     loop {
@@ -201,44 +209,23 @@ pub(crate) async fn negotiate(
             }
             hub = Url::parse(&next).map_err(|e| StartError::Protocol(format!("redirect URL: {e}")))?;
             if let Some(token) = response.access_token {
-                bearer = token;
+                bearer = token.clone();
+                redirect_access_token = Some(token);
             }
             tracing::debug!(env = %env, redirect = %hub, "negotiate redirected to another hub");
             continue;
         }
 
         let transports = response.available_transports.unwrap_or_default();
-        // Temporary diagnostic: what the server answered, so a failed hub start shows whether the
-        // relay redirected, which negotiate version it speaks, and what it offered.
-        tracing::warn!(
+        tracing::debug!(
             env = %env,
             redirected = response.url.is_some(),
             negotiate_version = response.negotiate_version.unwrap_or(0),
             has_connection_token = response.connection_token.is_some(),
             has_url = response.url.is_some(),
             transports = ?transports.iter().map(|t| t.transport.as_str()).collect::<Vec<_>>(),
-            "diagnostic: negotiate answered"
+            "negotiate answered"
         );
-        // Raw values to a plain file (the log's redaction hides them).
-        {
-            use std::io::Write;
-            let _ = std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open("/tmp/phone-link-relay.log")
-                .and_then(|mut f| {
-                    writeln!(
-                        f,
-                        "negotiate env={env} redirected={} version={} has_url={} has_token={} has_id={} transports={:?}",
-                        response.url.is_some(),
-                        response.negotiate_version.unwrap_or(0),
-                        response.url.is_some(),
-                        response.connection_token.is_some(),
-                        response.connection_id.is_some(),
-                        transports.iter().map(|t| t.transport.as_str()).collect::<Vec<_>>()
-                    )
-                });
-        }
         let websockets =
             transports.iter().any(|t| t.transport == "WebSockets" && t.transfer_formats.iter().any(|f| f == "Binary"));
         if !websockets {
@@ -261,16 +248,11 @@ pub(crate) async fn negotiate(
                 .ok_or_else(|| StartError::Protocol("version-0 negotiate response has no connectionId".into()))?
         };
 
-        let negotiated =
-            Negotiated { transport_url: transport_url(&hub, &token)?, bearer, connection_id: response.connection_id };
-        {
-            use std::io::Write;
-            let _ = std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open("/tmp/phone-link-relay.log")
-                .and_then(|mut f| writeln!(f, "transport_url={}", negotiated.transport_url));
-        }
+        let negotiated = Negotiated {
+            transport_url: transport_url(&hub, &token, redirect_access_token.as_deref())?,
+            bearer,
+            connection_id: response.connection_id,
+        };
         return Ok(negotiated);
     }
 }

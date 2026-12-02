@@ -70,6 +70,32 @@ and an InternalMessaging platform channel, each step logged with target `nano_pr
 Microsoft's relay and wakes the phone. `PHONELINK_NANO_PROBE=relay` opens the device connection with
 one attempt that offers and pairs only relayed candidates (Phone Link on Windows has no such mode) and holds it 50 s.
 
+## The MCP server (`phonelink-mcp`)
+
+`phonelink-mcp` is the same engine behind an MCP (Model Context Protocol) server over stdio, so an AI
+agent (Claude, Codex, Cursor, …) can read the phone's state and act on it: notifications, SMS/MMS/RCS,
+calls, contacts, photos, device status, and phone controls (DND, ringer, ring my phone). Its edges are
+the same file-backed stand-ins as the CLI's; its state and data directories are the same defaults
+(`--state-dir` / `--data-dir`, `PHONELINK_STATE_DIR` / `PHONELINK_DATA_DIR`). Run it with the agent's
+MCP client:
+
+```bash
+claude mcp add --transport stdio phonelink -- engine/target/debug/phonelink-mcp
+```
+
+The server answers `initialize`, `tools/list`, `tools/call`, `ping` and `shutdown`; the tools are
+`phone_status`, `phones_list`, `select_phone`, `notifications_list` / `_reply` / `_action` /
+`_dismiss` / `_clear_all`, `conversations_list`, `conversation_messages`, `send_message`,
+`contacts_search`, `contacts_list`, `calls_history`, `photos_recent`, `device_status`,
+`toggle_do_not_disturb`, `cycle_ringer_mode`, `ring_my_phone`, `stop_ringing`, `refresh`, and
+`web_sign_in_complete`.
+
+A start needs a signed-in, enrolled account in the state directory (the macOS app keeps its identity in
+the Keychain; the CLI's and this server's live in files). To provision: run the server, call any tool —
+the sign-in URL is printed on stderr with a `request_id` — open it, sign in, and pass the JSON the
+final page posts back as `web_sign_in_complete`; then the engine enrolls and connects. The servers'
+feature stores (notifications, messages, …) are the separate data directory.
+
 ## Crate map
 
 Each crate is one layer, or one feature, and names only the crates beneath it. Editing a feature rebuilds

@@ -1,0 +1,22 @@
+{
+  "id": "phonelink",
+  "name": "Phone Link",
+  "version": "0.1.0",
+  "summary": "See whether Phone Link is connected to your Android phone, open it, and let AI apps ask about it",
+  "category": "Utilities",
+  "kit": { "abi": 1, "minAPI": "1.21.0" },
+  "minAppVersion": "15.3.0",
+  "capabilities": ["shelf-read"],
+  "surfaces": ["shelf-widget"],
+  "icon": "PhoneLink.icon",
+  "creator": {
+    "name": "Shantanu Nautiyal",
+    "kind": "community",
+    "url": "https://github.com/shantanunautiyal/phone-link",
+    "avatar": "Creator.png"
+  },
+  "source": {
+    "repository": "https://github.com/shantanunautiyal/phone-link/tree/main/droplets/phonelink",
+    "license": "MIT"
+  }
+}

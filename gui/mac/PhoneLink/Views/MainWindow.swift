@@ -24,7 +24,7 @@ struct MainWindow: View {
     var body: some View {
         @Bindable var navigator = navigator
         Group {
-            if controller.phase == .running && !controller.phoneUnlinked {
+            if controller.phase == .running {
                 connectedUI
             } else {
                 ConnectionGateView()
